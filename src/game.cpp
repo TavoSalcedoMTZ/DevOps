@@ -1,4 +1,4 @@
-#include "arcade/game.hpp"
+#include "arcade/game.h"
 
 #include <algorithm>
 #include <string>

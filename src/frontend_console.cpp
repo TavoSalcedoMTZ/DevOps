@@ -1,4 +1,4 @@
-#include "arcade/app.hpp"
+#include "arcade/app.h"
 
 #include <algorithm>
 #include <array>
@@ -6,8 +6,9 @@
 #include <cstdio>
 #include <iostream>
 #include <string>
+#include <thread>
 
-#include "arcade/pilot.hpp"
+#include "arcade/pilot.h"
 #include "arcade/version.hpp"
 
 #if defined(_WIN32)

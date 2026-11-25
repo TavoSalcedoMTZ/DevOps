@@ -1,4 +1,4 @@
-#include "arcade/assets.hpp"
+#include "arcade/assets.h"
 
 #include <cstddef>
 #include <cstdlib>

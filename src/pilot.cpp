@@ -1,4 +1,4 @@
-#include "arcade/pilot.hpp"
+#include "arcade/pilot.h"
 
 #include <algorithm>
 #include <vector>
