@@ -142,11 +142,29 @@ bool Game::collidesWithBody(Point next, bool growing) const noexcept {
   }
   return false;
 }
-
-void Game::spawnFood() {
+//Funcion de spawn atigua 
+/*void Game::spawnFood() {
   const int x = random_.nextInt(config_.gridWidth);
   const int y = random_.nextInt(config_.gridHeight);
   food_ = {x, y};
+}*/
+
+//Funcion de spawn nueva 
+void Game::spawnFood() {
+  const std::size_t totalCells = static_cast<std::size_t>(config_.gridWidth) *
+                                 static_cast<std::size_t>(config_.gridHeight);
+  if (body_.size() >= totalCells) {
+    return;  // Tablero lleno: no hay celda libre donde poner comida
+  }
+
+  Point candidate{};
+  do {
+    const int x = random_.nextInt(config_.gridWidth);
+    const int y = random_.nextInt(config_.gridHeight);
+    candidate = {x, y};
+  } while (isOccupied(candidate));  // Si cae sobre la serpiente, se elige otra celda
+
+  food_ = candidate;
 }
 
 void Game::finish(GameState result) {
