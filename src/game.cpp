@@ -104,7 +104,8 @@ void Game::step() {
   //score_ = static_cast<int>(body_.size()) * config_.pointsPerFood; 
   score_ += config_.pointsPerFood; //Cambiamos la linea 
 
-  if (foodEaten_ >= 50) {
+  //quitamos el 50 para que la linea este bien
+  if (foodEaten_ >= config_.foodToWin) {
     finish(GameState::Victory);
     return;
   }
