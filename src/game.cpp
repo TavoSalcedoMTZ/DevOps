@@ -70,6 +70,13 @@ bool Game::requestDirection(Direction direction) {
     return false;
   }
 
+  // Se compara con el ultimo giro aceptado; si la cola esta vacia,
+  // con la direccion actual de la serpiente.
+  const Direction last = pendingDirections_.empty() ? direction_ : pendingDirections_.back();
+  if (direction == last || isOpposite(direction, last)) {
+    return false;  // Mismo sentido o giro de 180 grados: se ignora
+  }
+
   pendingDirections_.push_back(direction);
   return true;
 }
