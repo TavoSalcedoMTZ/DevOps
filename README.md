@@ -1,9 +1,12 @@
+# README
+
 # ARCADE RESCUE — arcade-rescue-starter
 
 > **Estado del proyecto: heredado.** El estudio anterior lo dejó a medias.
-> Compila "a veces", nadie sabe qué versión está publicada y no existe pipeline.
+Compila “a veces”, nadie sabe qué versión está publicada y no existe pipeline.
+> 
 
-Snake en C++17 con raylib. Este repositorio es el punto de partida de la
+ Snake en C++17 con raylib. Este repositorio es el punto de partida de la
 actividad **ARCADE RESCUE: de build roto a release**. El objetivo no es reescribir
 el juego: es **rescatarlo** y convertirlo en un producto que se compile, se pruebe,
 se empaquete y se distribuya de forma automática.
@@ -23,6 +26,8 @@ código: ahí están el cronograma, los entregables y la rúbrica.
 ├── assets/               # fuente pixel y icono
 ├── include/arcade/       # cabeceras del nucleo y del frontend
 ├── src/                  # logica del juego + frontends
+├── docs/                 # investigacion.md
+├── .github/workflows     # actions con las pruebas
 └── tests/                # arnes de pruebas y un par de pruebas iniciales
 ```
 
@@ -116,8 +121,6 @@ docker pull ghcr.io/tavosalcedomtz/arcade-rescue:v1.0.0
 docker run --rm ghcr.io/tavosalcedomtz/arcade-rescue:v1.0.0
 ```
 
-
-
 ## Uso de IA
 
 Se usó Claude (Anthropic) como apoyo en la parte de Docker y GHCR:
@@ -126,8 +129,6 @@ Se usó Claude (Anthropic) como apoyo en la parte de Docker y GHCR:
 - Borrador del `Dockerfile` multi-etapa, el `.dockerignore` y el workflow `docker.yml`.
 - Diagnóstico del error de integración de Docker con WSL.
 - Redacción de este documento.
-
-
 
 ## 4. Pruebas
 
@@ -139,19 +140,65 @@ El equipo debe:
 1. Enganchar la carpeta de pruebas al build.
 2. Escribir al menos **tres pruebas automatizadas** propias.
 3. Conseguir que al menos una de ellas **falle con el código heredado** y pase
-   tras la corrección.
+tras la corrección.
+
+### Testing (Github Actions)
+
+Actualmente tenemos un pipeline el cual ejecuta 3 pruebas de comprobacion.
+
+### ci.yml
+
+> Este workflow tiene 4 jobs principales
+> 
+> - **Lint**: verificar que funcione con el ubuntu, comprobar el formato del codigo utilizando el clang por lo que se tiene que instalar y comprobar
+> - **BuildTest:** Ejecuta una buildtest y instalar dependencias(raylib), configuramos y copilamos todo para la smoketest headless
+> - **Empaquetar**: adjuntamos todos los archivos binarios y assets
+> - **Subir Artifacts**: subimos los paquetes compromidos de ambos sistemas operativos
+
+### docker.yml
+
+> 
+> 
+> 
+> Este workflow tiene **1 job** principal llamado docker, que se ejecuta en Ubuntu y se encarga de construir, probar y publicar la imagen Docker en GitHub Container Registry (GHCR).
+> 
+> - **Configurar nombre de imagen:** Convierte el nombre del propietario del repositorio a minúsculas para cumplir con los requisitos de GHCR.
+> - **Configurar Buildx:** Prepara Docker Buildx para permitir la construcción de imágenes y aprovechar la caché de compilación.
+> - **Generar metadatos:** Utiliza Docker Metadata Action para generar automáticamente las etiquetas de la imagen según la versión semántica, rama o commit.
+> - **Build local:** Construye la imagen Docker localmente sin publicarla, asignándole la etiqueta smoke y aplicando los metadatos correspondientes.
+> - **Smoke Test:** Ejecuta un contenedor de prueba para comprobar que la imagen Docker se construye y funciona correctamente.
+> - **Login a GHCR:** Inicia sesión en GitHub Container Registry utilizando el token de GitHub. Este paso se omite en los eventos de Pull Request.
+> - **Publicar imagen:** Sube la imagen Docker a GHCR con todas las etiquetas generadas. También se omite durante los Pull Requests.
+
+### release.yml
+
+> Este workflow tiene **1 job** principal llamado binaries , que se ejecuta en dos sistemas operativos mediante una matriz de compilación.
+> 
+> - **Verificar versión:** Comprueba que el contenido del archivo VERSION coincida con la versión del tag de GitHub Release.
+> - **Dependencias:** Instala las dependencias de sistema necesarias para utilizar Raylib en Linux.
+> - **Configurar, compilar y probar:** Utiliza CMake para configurar el proyecto, compilarlo en modo Release y ejecutar las pruebas automatizadas mediante CTest.
+> - **Empaquetar:** Genera un archivo .zip independiente para cada sistema operativo, incluyendo los archivos instalables del proyecto mediante cmake —install
+> - **Adjuntar a la Release:** Sube los paquetes .zip generados a la GitHub Release correspondiente al tag publicado, utilizando GitHub CLI.
+
+Con una de estas pruebas pudimos comprobar un error heredado 
+
+[https://github.com/TavoSalcedoMTZ/DevOps/actions/runs/46827948218/job/143277603272](https://github.com/TavoSalcedoMTZ/DevOps/actions/runs/46827948218/job/143277603272)
+
+Que era ocasionando por el clang que detectaba que teniamos el formato de los codigos incorrectos asi que ejecutando correciones de formato, pudimos subirlo y pasar la pruebaS
+
+![image.png](image.png)
 
 ## 5. Informe de QA (heredado)
 
 Estos son los síntomas que reportaron los jugadores antes de que el estudio
 cerrara. No hay reproducción paso a paso ni stack traces: ese trabajo es tuyo.
 
-- "En una máquina limpia el build no termina."
-- "A veces la comida aparece donde ya está la serpiente."
-- "El marcador no cuadra con las comidas que llevo."
-- "La partida no termina cuando debería."
-- "Al ejecutar desde la carpeta de build, la fuente pixel no carga."
-- "`ctest` dice que no hay pruebas."
+- “En una máquina limpia el build no termina.”
+- “A veces la comida aparece donde ya está la serpiente.”
+- “El marcador no cuadra con las comidas que llevo.”
+- “La partida no termina cuando debería.”
+- “Al ejecutar desde la carpeta de build, la fuente pixel no carga.”
+- “`ctest` dice que no hay pruebas.”
 
 ## 6. Reglas de la actividad
 
