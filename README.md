@@ -74,19 +74,20 @@ Controles: **WASD**/flechas, **ESPACIO** iniciar, **P** pausa, **R** reiniciar,
 victoria al alcanzar la meta de comidas, derrota al chocar con el borde o con el
 propio cuerpo.
 
-3. Docker
+## 3. Docker
 
 La imagen es **headless**: compila el juego, ejecuta las pruebas y corre un smoke test sin entorno gráfico. La interfaz gráfica (raylib) no va en el contenedor porque este no tiene pantalla ni GPU; por eso se compila con `-DARCADE_RESCUE_WITH_RAYLIB=OFF` y el smoke test usa `--headless`.
 
 ### Qué hace el Dockerfile
 
+Es multi-etapa:
 
-`build-essential` y `cmake`. Compila con CMake sin raylib, ejecuta `ctest` e instala en `/opt/arcade-rescue`.
-`runtime` Copia solo el binario y los assets. Corre como usuario sin privilegios. 
+- **`build`**: parte de `ubuntu:24.04`, instala `build-essential` y `cmake`, compila con CMake sin raylib, ejecuta `ctest` e instala en `/opt/arcade-rescue`. Si una prueba falla, la imagen no se construye.
+- **`runtime`**: copia solo el binario y los assets. Corre como el usuario `ubuntu`, sin privilegios.
 
 `CMD` ejecuta `arcade_rescue --headless --ticks 300 --seed 7`. El código de salida del contenedor es el del juego: **0** si todas las invariantes se cumplieron y distinto de 0 si no (por ejemplo, `INVARIANT VIOLATION` sale con 2).
 
-El `.dockerignore` deja fuera `.git`, `.vs`, `build/` y la documentación para mantener el contexto de build mínimo.
+El `.dockerignore` deja fuera `.git`, `.vs`, `build/` y `dist/` para mantener el contexto de build mínimo. Además, el Dockerfile copia solo las carpetas que necesita para compilar.
 
 ### Qué se corrigió respecto al Dockerfile heredado
 
@@ -98,15 +99,22 @@ El `.dockerignore` deja fuera `.git`, `.vs`, `build/` y la documentación para m
 - `CMakeLists.txt` pedía C++14, pero el código usa `std::filesystem` y `std::clamp` (C++17).
 
 ### Construir y probar en local
-  
-  docker build -t ghcr.io/vakura100/arcade-rescue:v1.0.0 \
-  --build-arg VERSION=1.0.0 \
-  --label org.opencontainers.image.source=https://github.com/Vakura100/DevOps .
 
-   docker run --rm ghcr.io/vakura100/arcade-rescue:v1.0.0
-
+```bash
+docker build -t arcade-rescue:local --build-arg VERSION=1.0.0 .
+docker run --rm arcade-rescue:local
+```
 
 Salida esperada: una línea JSON con `"event":"headless"` y código de salida 0.
+
+### Descargar la imagen publicada (GHCR)
+
+El workflow `.github/workflows/docker.yml` construye la imagen, ejecuta el smoke test y la publica en GitHub Container Registry con el `GITHUB_TOKEN` del repositorio (sin tokens guardados en el repo). En los PR solo construye y prueba; publica al llegar a `main` y al subir un tag `v*.*.*`.
+
+```bash
+docker pull ghcr.io/tavosalcedomtz/arcade-rescue:v1.0.0
+docker run --rm ghcr.io/tavosalcedomtz/arcade-rescue:v1.0.0
+```
 
 
 
