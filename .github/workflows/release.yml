@@ -1,1 +1,56 @@
+name: Release
 
+on:
+  release:
+    types: [published]     
+
+permissions:
+  contents: write          
+
+jobs:
+  binaries:
+    name: binaries (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verificar que VERSION coincide con el tag
+        shell: bash
+        run: |
+          FILE_VERSION="$(tr -d '[:space:]' < VERSION)"
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          echo "VERSION=$FILE_VERSION  tag=$TAG_VERSION"
+          test "$FILE_VERSION" = "$TAG_VERSION"
+
+      - name: Dependencias de sistema para raylib (solo Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgl1-mesa-dev libx11-dev libxrandr-dev \
+            libxinerama-dev libxcursor-dev libxi-dev libasound2-dev \
+            libwayland-dev libxkbcommon-dev wayland-protocols
+
+      - name: Configurar, compilar y probar
+        shell: bash
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --config Release --parallel
+          ctest --test-dir build -C Release --output-on-failure
+
+      - name: Empaquetar en .zip
+        shell: bash
+        run: |
+          NAME="arcade-rescue-${GITHUB_REF_NAME}-${RUNNER_OS,,}"
+          cmake --install build --config Release --prefix "$NAME"
+          cmake -E tar cf "$NAME.zip" --format=zip "$NAME"
+          echo "ZIP=$NAME.zip" >> "$GITHUB_ENV"
+
+      - name: Adjuntar a la release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" "$ZIP" --clobber
