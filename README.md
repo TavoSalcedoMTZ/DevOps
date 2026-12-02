@@ -76,15 +76,58 @@ propio cuerpo.
 
 ## 3. Docker
 
+La imagen es **headless**: compila el juego, ejecuta las pruebas y corre un smoke test sin entorno gráfico. La interfaz gráfica (raylib) no va en el contenedor porque este no tiene pantalla ni GPU; por eso se compila con `-DARCADE_RESCUE_WITH_RAYLIB=OFF` y el smoke test usa `--headless`.
+
+### Qué hace el Dockerfile
+
+Es multi-etapa:
+
+- **`build`**: parte de `ubuntu:24.04`, instala `build-essential` y `cmake`, compila con CMake sin raylib, ejecuta `ctest` e instala en `/opt/arcade-rescue`. Si una prueba falla, la imagen no se construye.
+- **`runtime`**: copia solo el binario y los assets. Corre como el usuario `ubuntu`, sin privilegios.
+
+`CMD` ejecuta `arcade_rescue --headless --ticks 300 --seed 7`. El código de salida del contenedor es el del juego: **0** si todas las invariantes se cumplieron y distinto de 0 si no (por ejemplo, `INVARIANT VIOLATION` sale con 2).
+
+El `.dockerignore` deja fuera `.git`, `.vs`, `build/` y `dist/` para mantener el contexto de build mínimo. Además, el Dockerfile copia solo las carpetas que necesita para compilar.
+
+### Qué se corrigió respecto al Dockerfile heredado
+
+- `apt-get install` sin `-y`: el build quedaba esperando confirmación y no terminaba.
+- Usaba `ubuntu:latest`, que no es reproducible.
+- Compilaba solo `main.cpp` con `g++`, ignorando CMake, `include/` y el núcleo del juego.
+- Copiaba todo el repo, incluido `.git` y `.vs`.
+- Ejecutaba el juego con GUI, algo imposible dentro de un contenedor.
+- `CMakeLists.txt` pedía C++14, pero el código usa `std::filesystem` y `std::clamp` (C++17).
+
+### Construir y probar en local
+
 ```bash
-docker build -t arcade-rescue .
-docker run --rm arcade-rescue
+docker build -t arcade-rescue:local --build-arg VERSION=1.0.0 .
+docker run --rm arcade-rescue:local
 ```
 
-El Dockerfile heredado no está pensado para CI ni para ejecutarse sin pantalla.
-Justifica técnicamente qué debe hacer el contenedor: compilar, probar y ejecutar
-un smoke test headless es una opción razonable; jugar con ventana dentro del
-contenedor no lo es.
+Salida esperada: una línea JSON con `"event":"headless"` y código de salida 0.
+
+### Descargar la imagen publicada (GHCR)
+
+El workflow `.github/workflows/docker.yml` construye la imagen, ejecuta el smoke test y la publica en GitHub Container Registry con el `GITHUB_TOKEN` del repositorio (sin tokens guardados en el repo). En los PR solo construye y prueba; publica al llegar a `main` y al subir un tag `v*.*.*`.
+
+```bash
+docker pull ghcr.io/tavosalcedomtz/arcade-rescue:v1.0.0
+docker run --rm ghcr.io/tavosalcedomtz/arcade-rescue:v1.0.0
+```
+
+
+
+## Uso de IA
+
+Se usó Claude (Anthropic) como apoyo en la parte de Docker y GHCR:
+
+- Lectura del Dockerfile heredado y detección de sus problemas.
+- Borrador del `Dockerfile` multi-etapa, el `.dockerignore` y el workflow `docker.yml`.
+- Diagnóstico del error de integración de Docker con WSL.
+- Redacción de este documento.
+
+
 
 ## 4. Pruebas
 
