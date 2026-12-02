@@ -51,3 +51,24 @@ jobs:
 
       - name: Pruebas
         run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Smoke test headless
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            BIN=build/Release/arcade_rescue.exe
+          else
+            BIN=build/arcade_rescue
+          fi
+          "$BIN" --headless --ticks 300 --seed 7
+
+      - name: Empaquetar (binario + assets)
+        run: cmake --install build --config Release --prefix dist
+
+      - name: Subir artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: arcade-rescue-${{ runner.os }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
