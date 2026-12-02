@@ -10,6 +10,21 @@ permissions:
   contents: read
 
 jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar clang-format (misma versión que en local)
+        run: pip install clang-format==22.1.3
+
+      - name: Verificar formato
+        run: |
+          clang-format --version
+          find src include tests \( -name '*.cpp' -o -name '*.h' -o -name '*.hpp' \) -print \
+            | xargs clang-format --dry-run --Werror
+            
   build-test:
     name: build-test (ubuntu-latest)
     runs-on: ubuntu-latest
