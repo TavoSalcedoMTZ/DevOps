@@ -1,11 +1,11 @@
-#include "arcade/app.hpp"
+#include "arcade/app.h"
 
 #include <algorithm>
 #include <iostream>
 #include <string>
 #include <vector>
 
-#include "arcade/pilot.hpp"
+#include "arcade/pilot.h"
 #include "arcade/version.hpp"
 
 namespace arcade {

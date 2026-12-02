@@ -2,8 +2,8 @@
 #include <iostream>
 #include <string>
 
-#include "arcade/app.hpp"
-#include "arcade/assets.hpp"
+#include "arcade/app.h"
+#include "arcade/assets.h"
 #include "arcade/version.hpp"
 
 namespace {

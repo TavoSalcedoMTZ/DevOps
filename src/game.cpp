@@ -1,4 +1,4 @@
-#include "arcade/game.hpp"
+#include "arcade/game.h"
 
 #include <algorithm>
 #include <string>
@@ -70,6 +70,13 @@ bool Game::requestDirection(Direction direction) {
     return false;
   }
 
+  // Se compara con el ultimo giro aceptado; si la cola esta vacia,
+  // con la direccion actual de la serpiente.
+  const Direction last = pendingDirections_.empty() ? direction_ : pendingDirections_.back();
+  if (direction == last || isOpposite(direction, last)) {
+    return false;  // Mismo sentido o giro de 180 grados: se ignora
+  }
+
   pendingDirections_.push_back(direction);
   return true;
 }
@@ -101,9 +108,11 @@ void Game::step() {
   }
 
   ++foodEaten_;
-  score_ = static_cast<int>(body_.size()) * config_.pointsPerFood;
+  //score_ = static_cast<int>(body_.size()) * config_.pointsPerFood; 
+  score_ += config_.pointsPerFood; //Cambiamos la linea 
 
-  if (foodEaten_ >= 50) {
+  //quitamos el 50 para que la linea este bien
+  if (foodEaten_ >= config_.foodToWin) {
     finish(GameState::Victory);
     return;
   }
@@ -124,8 +133,8 @@ bool Game::placeFood(Point cell) noexcept {
 }
 
 bool Game::isInside(Point point) const noexcept {
-  return point.x >= 0 && point.y >= 0 && point.x <= config_.gridWidth &&
-         point.y <= config_.gridHeight;
+  return point.x >= 0 && point.y >= 0 && point.x < config_.gridWidth &&
+         point.y < config_.gridHeight;
 }
 
 bool Game::isOccupied(Point point) const noexcept {
@@ -133,7 +142,7 @@ bool Game::isOccupied(Point point) const noexcept {
 }
 
 bool Game::collidesWithBody(Point next, bool growing) const noexcept {
-  const std::size_t checked = body_.size() - 2;
+  const std::size_t checked = growing ? body_.size() : body_.size() - 1;
   for (std::size_t index = 0; index < checked; ++index) {
     if (body_[index] == next) {
       return true;
@@ -141,11 +150,29 @@ bool Game::collidesWithBody(Point next, bool growing) const noexcept {
   }
   return false;
 }
-
-void Game::spawnFood() {
+//Funcion de spawn atigua 
+/*void Game::spawnFood() {
   const int x = random_.nextInt(config_.gridWidth);
   const int y = random_.nextInt(config_.gridHeight);
   food_ = {x, y};
+}*/
+
+//Funcion de spawn nueva 
+void Game::spawnFood() {
+  const std::size_t totalCells = static_cast<std::size_t>(config_.gridWidth) *
+                                 static_cast<std::size_t>(config_.gridHeight);
+  if (body_.size() >= totalCells) {
+    return;  // Tablero lleno: no hay celda libre donde poner comida
+  }
+
+  Point candidate{};
+  do {
+    const int x = random_.nextInt(config_.gridWidth);
+    const int y = random_.nextInt(config_.gridHeight);
+    candidate = {x, y};
+  } while (isOccupied(candidate));  // Si cae sobre la serpiente, se elige otra celda
+
+  food_ = candidate;
 }
 
 void Game::finish(GameState result) {

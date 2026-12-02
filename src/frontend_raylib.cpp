@@ -1,15 +1,18 @@
 #if defined(ARCADE_RESCUE_WITH_RAYLIB)
 
-#include "arcade/app.hpp"
+#include "arcade/app.h"
+
+#include <raylib.h>//Se agrego libreria 
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>//Se agrego libreria 
 #include <string>
 
-#include "arcade/assets.hpp"
-#include "arcade/pilot.hpp"
+#include "arcade/assets.h"
+#include "arcade/pilot.h"
 #include "arcade/version.hpp"
-#include "raylib.h"
+//#include "frontend_raylib.cpp"
 
 namespace arcade {
 namespace {

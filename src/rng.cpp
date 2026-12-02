@@ -1,4 +1,4 @@
-#include "arcade/rng.hpp"
+#include "arcade/rng.h"
 
 #include <limits>
 

@@ -1,3 +1,20 @@
-# Binarios
+# Binarios y objetos
 *.exe
 *.o
+*.obj
+*.lib
+*.a
+*.pdb
+
+# Carpetas de build (CMake)
+build/
+build-*/
+out/
+
+# Visual Studio / VS Code
+.vs/
+.vscode/
+*.user
+
+# Paquetes generados
+*.zip
