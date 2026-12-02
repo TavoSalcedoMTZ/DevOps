@@ -1,2 +1,0 @@
-C:\Users\ALUMNOS\AppData\Local\Microsoft\WinGet\Packages\BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe\mingw64\bin\ar.exe qc libarcade_core.a CMakeFiles/arcade_core.dir/src/game.cpp.obj CMakeFiles/arcade_core.dir/src/rng.cpp.obj CMakeFiles/arcade_core.dir/src/app.cpp.obj CMakeFiles/arcade_core.dir/src/assets.cpp.obj CMakeFiles/arcade_core.dir/src/pilot.cpp.obj
-C:\Users\ALUMNOS\AppData\Local\Microsoft\WinGet\Packages\BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe\mingw64\bin\ranlib.exe libarcade_core.a
