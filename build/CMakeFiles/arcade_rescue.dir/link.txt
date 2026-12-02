@@ -1,3 +1,0 @@
-"C:\Program Files\CMake\bin\cmake.exe" -E rm -f CMakeFiles\arcade_rescue.dir/objects.a
-C:\Users\ALUMNOS\AppData\Local\Microsoft\WinGet\Packages\BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe\mingw64\bin\ar.exe qc CMakeFiles\arcade_rescue.dir/objects.a @CMakeFiles\arcade_rescue.dir\objects1.rsp
-C:\Users\ALUMNOS\AppData\Local\Microsoft\WinGet\Packages\BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe\mingw64\bin\c++.exe -O3 -DNDEBUG -Wl,--whole-archive CMakeFiles\arcade_rescue.dir/objects.a -Wl,--no-whole-archive -o arcade_rescue.exe -Wl,--out-implib,libarcade_rescue.dll.a -Wl,--major-image-version,0,--minor-image-version,0 @CMakeFiles\arcade_rescue.dir\linkLibs.rsp

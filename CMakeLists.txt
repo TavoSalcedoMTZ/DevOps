@@ -121,6 +121,14 @@ if(ARCADE_RESCUE_RAYLIB_AVAILABLE)
   target_link_libraries(arcade_rescue PRIVATE raylib)
 endif()
 
+# --- Pruebas ----------------------------------------------------------------
+# include(CTest) define BUILD_TESTING (ON por defecto) y llama a enable_testing(),
+# para que ctest encuentre las pruebas registradas en tests/CMakeLists.txt.
+include(CTest)
+if(BUILD_TESTING)
+  add_subdirectory(tests)
+endif()
+
 # --- Instalacion / empaquetado ---------------------------------------------
 include(GNUInstallDirs)
 

@@ -1,4 +1,4 @@
-#include "arcade/game.hpp"
+#include "arcade/game.h"
 #include "test_framework.hpp"
 
 // Pruebas iniciales del proyecto. Son deliberadamente minimas: el equipo debe
