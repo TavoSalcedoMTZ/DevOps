@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARCADE RESCUE · Snake retro en C++</title>
+<meta name="description" content="ARCADE RESCUE: Snake retro en C++17 con raylib. Descargas para Linux y Windows, imagen Docker en GHCR e instrucciones de compilación.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #08080f;
+    --panel: #111022;
+    --panel-2: #17152c;
+    --line: #2c2b4d;
+    --ink: #eef0ff;
+    --muted: #b6b4d2;
+    --cyan: #00f0ff;
+    --green: #39ff14;
+    --magenta: #ff2e88;
+    --yellow: #ffd60a;
+    --pixel: "Press Start 2P", ui-monospace, Consolas, monospace;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    --sans: system-ui, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.6 var(--sans);
+  }
+  a { color: var(--cyan); }
+  a:hover { color: var(--green); }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+  /* Navegación */
+  nav {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(8, 8, 15, .92);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(6px);
+  }
+  nav .wrap { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; padding-top: 12px; padding-bottom: 12px; }
+  nav .brand { font-family: var(--pixel); font-size: 12px; color: var(--green); text-decoration: none; margin-right: auto; }
+  nav a.link { font-size: 14px; color: var(--muted); text-decoration: none; }
+  nav a.link:hover { color: var(--cyan); }
+
+  /* Portada */
+  header.hero { padding: 72px 0 56px; text-align: center; border-bottom: 1px solid var(--line); }
+  .hero h1 {
+    font-family: var(--pixel);
+    font-size: clamp(26px, 6vw, 48px);
+    line-height: 1.3;
+    margin: 0 0 18px;
+    color: var(--cyan);
+    text-shadow: 0 0 18px rgba(0, 240, 255, .35);
+  }
+  .hero p.tag { font-size: 18px; color: var(--muted); max-width: 620px; margin: 0 auto 28px; }
+  .snake { display: flex; justify-content: center; gap: 6px; margin: 0 auto 30px; }
+  .snake span { width: 22px; height: 22px; border-radius: 4px; background: var(--green); }
+  .snake span.head { background: var(--cyan); }
+  .snake span.food { background: var(--magenta); border-radius: 50%; margin-left: 22px; }
+  .badge {
+    display: inline-block; font-family: var(--pixel); font-size: 10px;
+    padding: 6px 10px; border: 1px solid var(--yellow); color: var(--yellow);
+    border-radius: 4px; margin-bottom: 22px;
+  }
+  .buttons { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+  .btn {
+    display: inline-block; padding: 12px 20px; border-radius: 6px;
+    font-weight: 600; text-decoration: none; border: 1px solid var(--line);
+    background: var(--panel); color: var(--ink);
+  }
+  .btn.primary { background: var(--green); color: #061006; border-color: var(--green); }
+  .btn:hover { border-color: var(--cyan); color: var(--ink); }
+  .btn.primary:hover { background: var(--cyan); border-color: var(--cyan); color: #04121a; }
+
+  /* Secciones */
+  section { padding: 56px 0; border-bottom: 1px solid var(--line); }
+  h2 { font-family: var(--pixel); font-size: 18px; line-height: 1.5; color: var(--green); margin: 0 0 22px; }
+  h3 { font-size: 18px; margin: 24px 0 10px; color: var(--ink); }
+  p { margin: 0 0 14px; color: var(--muted); }
+  strong { color: var(--ink); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 20px; }
+  .card h3 { margin-top: 0; }
+  .card p:last-child { margin-bottom: 0; }
+
+  /* Tablas */
+  table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--panel-2); color: var(--ink); font-size: 14px; }
+  td { color: var(--muted); }
+  tr:last-child td { border-bottom: 0; }
+  kbd, code {
+    font-family: var(--mono); font-size: 14px;
+    background: var(--panel-2); border: 1px solid var(--line);
+    border-radius: 4px; padding: 1px 6px; color: var(--ink);
+  }
+  pre {
+    background: #05040c; border: 1px solid var(--line); border-radius: 8px;
+    padding: 16px; overflow-x: auto; margin: 0 0 16px;
+  }
+  pre code { background: none; border: 0; padding: 0; color: var(--green); font-size: 14px; }
+
+  ul.fixes { list-style: none; padding: 0; margin: 0; }
+  ul.fixes li { padding: 10px 0 10px 28px; border-bottom: 1px solid var(--line); position: relative; color: var(--muted); }
+  ul.fixes li:last-child { border-bottom: 0; }
+  ul.fixes li::before { content: "✔"; position: absolute; left: 0; color: var(--green); }
+
+  footer { padding: 32px 0 48px; text-align: center; font-size: 14px; color: var(--muted); }
+  footer p { margin: 6px 0; }
+</style>
+</head>
+<body>
+
+<nav aria-label="Secciones">
+  <div class="wrap">
+    <a class="brand" href="#inicio">ARCADE RESCUE</a>
+    <a class="link" href="#jugar">Cómo jugar</a>
+    <a class="link" href="#descargas">Descargas</a>
+    <a class="link" href="#docker">Docker</a>
+    <a class="link" href="#compilar">Compilar</a>
+    <a class="link" href="#rescate">Rescate</a>
+    <a class="link" href="#creditos">Créditos</a>
+  </div>
+</nav>
+
+<header class="hero" id="inicio">
+  <div class="wrap">
+    <div class="badge">VERSIÓN 1.0.0</div>
+    <h1>ARCADE RESCUE</h1>
+    <div class="snake" aria-hidden="true">
+      <span></span><span></span><span></span><span class="head"></span><span class="food"></span>
+    </div>
+    <p class="tag">Un Snake retro en C++17 con raylib. Lo heredamos roto y lo dejamos compilando, probado y distribuido de forma automática.</p>
+    <div class="buttons">
+      <a class="btn primary" href="https://github.com/Vakura100/DevOps/releases/latest">Descargar el juego</a>
+      <a class="btn" href="https://github.com/Vakura100/DevOps">Ver el repositorio</a>
+      <a class="btn" href="https://github.com/Vakura100?tab=packages&amp;repo_name=DevOps">Imagen en GHCR</a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section id="que-es">
+  <div class="wrap">
+    <h2>¿Qué es?</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Snake clásico</h3>
+        <p>Mueve la serpiente, come la comida y crece. Gana al llegar a la meta de comidas sin chocar.</p>
+      </div>
+      <div class="card">
+        <h3>Multiplataforma</h3>
+        <p>Binarios para <strong>Linux</strong> y <strong>Windows</strong> generados en cada release por GitHub Actions.</p>
+      </div>
+      <div class="card">
+        <h3>Modo headless</h3>
+        <p>Simula partidas completas sin ventana y valida las reglas del juego en cada tick. Lo usamos en CI y en Docker.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="jugar">
+  <div class="wrap">
+    <h2>Cómo jugar</h2>
+    <table>
+      <thead><tr><th>Tecla</th><th>Acción</th></tr></thead>
+      <tbody>
+        <tr><td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> o flechas</td><td>Mover la serpiente</td></tr>
+        <tr><td><kbd>Espacio</kbd></td><td>Iniciar la partida</td></tr>
+        <tr><td><kbd>P</kbd></td><td>Pausa</td></tr>
+        <tr><td><kbd>R</kbd></td><td>Reiniciar</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>Salir</td></tr>
+      </tbody>
+    </table>
+    <h3>Reglas</h3>
+    <p>Cada comida suma <strong>10 puntos</strong> y alarga la serpiente una celda. Ganas al comer <strong>20 comidas</strong>. Pierdes si chocas con el borde o con tu propio cuerpo. No se puede girar 180°.</p>
+  </div>
+</section>
+
+<section id="descargas">
+  <div class="wrap">
+    <h2>Descargas</h2>
+    <p>Los binarios están adjuntos en la página del release. Descarga el archivo de tu sistema, descomprímelo y ejecuta <code>arcade_rescue</code>.</p>
+    <div class="grid">
+      <div class="card">
+        <h3>Windows</h3>
+        <p>Descarga el <code>.zip</code> de Windows y abre <code>arcade_rescue.exe</code>.</p>
+        <p><a href="https://github.com/Vakura100/DevOps/releases/latest">Ir al release →</a></p>
+      </div>
+      <div class="card">
+        <h3>Linux</h3>
+        <p>Descarga el archivo de Linux, dale permisos con <code>chmod +x arcade_rescue</code> y ejecútalo.</p>
+        <p><a href="https://github.com/Vakura100/DevOps/releases/latest">Ir al release →</a></p>
+      </div>
+      <div class="card">
+        <h3>Todas las versiones</h3>
+        <p>Historial de releases con sus notas de cambios.</p>
+        <p><a href="https://github.com/Vakura100/DevOps/releases">Ver releases →</a></p>
+      </div>
+    </div>
+    <h3>Opciones de línea de comandos</h3>
+    <table>
+      <thead><tr><th>Opción</th><th>Qué hace</th></tr></thead>
+      <tbody>
+        <tr><td><code>--console</code></td><td>Juega en la terminal, sin ventana</td></tr>
+        <tr><td><code>--headless --ticks 300 --seed 7</code></td><td>Simula una partida y muestra el resultado en JSON</td></tr>
+        <tr><td><code>--win N</code></td><td>Cambia las comidas necesarias para ganar</td></tr>
+        <tr><td><code>--grid 24x18</code></td><td>Cambia el tamaño del tablero</td></tr>
+        <tr><td><code>--check-assets</code></td><td>Verifica que la fuente y el ícono se encuentren</td></tr>
+        <tr><td><code>--version</code></td><td>Muestra la versión y el commit</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="docker">
+  <div class="wrap">
+    <h2>Docker</h2>
+    <p>La imagen compila el proyecto, ejecuta las pruebas y corre una partida <strong>headless</strong> como smoke test. No abre ventana: un contenedor no tiene pantalla ni GPU, así que su trabajo es verificar, no jugar.</p>
+<pre><code>docker pull ghcr.io/vakura100/devops:latest
+docker run --rm ghcr.io/vakura100/devops:latest --headless --ticks 300 --seed 7</code></pre>
+    <p><a href="https://github.com/Vakura100?tab=packages&amp;repo_name=DevOps">Ver el paquete en GHCR →</a></p>
+  </div>
+</section>
+
+<section id="compilar">
+  <div class="wrap">
+    <h2>Compilar desde el código</h2>
+    <p>Requisitos: <strong>CMake 3.20+</strong>, un compilador con <strong>C++17</strong> y <strong>Git</strong>. raylib se descarga sola la primera vez (necesita internet).</p>
+    <h3>Linux</h3>
+<pre><code>git clone https://github.com/Vakura100/DevOps.git
+cd DevOps
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+./build/arcade_rescue</code></pre>
+    <h3>Windows (Visual Studio)</h3>
+<pre><code>git clone https://github.com/Vakura100/DevOps.git
+cd DevOps
+cmake -S . -B build
+cmake --build build --config Release
+.\build\Release\arcade_rescue.exe</code></pre>
+    <h3>Pruebas</h3>
+<pre><code>ctest --test-dir build --output-on-failure</code></pre>
+    <p>En Windows agrega <code>-C Release</code> al comando de <code>ctest</code>.</p>
+  </div>
+</section>
+
+<section id="rescate">
+  <div class="wrap">
+    <h2>Qué rescatamos</h2>
+    <p>El proyecto llegó compilando "a veces" y con varios bugs reportados por QA. Esto es lo que corregimos en el juego:</p>
+    <ul class="fixes">
+      <li><strong>Build:</strong> estándar actualizado a C++17, includes corregidos y <code>isOpposite()</code> marcada como <code>inline</code> para evitar el error de definición múltiple.</li>
+      <li><strong>Marcador:</strong> cada comida suma 10 puntos; antes se calculaba con el largo de la serpiente.</li>
+      <li><strong>Comida:</strong> ya no aparece sobre el cuerpo de la serpiente.</li>
+      <li><strong>Victoria:</strong> la partida termina al llegar a la meta configurada; antes estaba fija en 50 comidas.</li>
+      <li><strong>Colisiones:</strong> la serpiente ya no puede atravesar su propio cuerpo cerca de la cola.</li>
+      <li><strong>Bordes:</strong> la serpiente ya no avanza una celda fuera del tablero.</li>
+      <li><strong>Giros:</strong> se ignoran los giros de 180° que hacían que la serpiente se mordiera el cuello.</li>
+      <li><strong>Recursos:</strong> la fuente y el ícono se encuentran aunque el juego se ejecute desde la carpeta de compilación.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="creditos">
+  <div class="wrap">
+    <h2>Créditos</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Equipo</h3>
+        <!-- Cambia estos nombres por los del equipo -->
+        <p>Integrante 1 — Build master<br>
+           Integrante 2 — QA / tests<br>
+           Integrante 3 — Release manager<br>
+           Integrante 4 — Docker / Pages</p>
+      </div>
+      <div class="card">
+        <h3>Licencias</h3>
+        <p>Código bajo licencia <strong>MIT</strong>.</p>
+        <p>Fuente <strong>Press Start 2P</strong> de CodeMan38, bajo SIL Open Font License 1.1.</p>
+        <p>Gráficos con <a href="https://www.raylib.com/">raylib</a>, bajo licencia zlib.</p>
+      </div>
+      <div class="card">
+        <h3>Contexto</h3>
+        <p>Actividad integradora <strong>ARCADE RESCUE: de build roto a release</strong>, materia de DevOps.</p>
+        <p><a href="https://github.com/Vakura100/DevOps">Repositorio en GitHub →</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>ARCADE RESCUE v1.0.0</p>
+    <p><a href="https://github.com/Vakura100/DevOps">GitHub</a> · <a href="https://github.com/Vakura100/DevOps/releases/latest">Release</a> · <a href="https://github.com/Vakura100?tab=packages&amp;repo_name=DevOps">GHCR</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
