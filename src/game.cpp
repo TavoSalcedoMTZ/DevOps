@@ -74,7 +74,7 @@ bool Game::requestDirection(Direction direction) {
   // con la direccion actual de la serpiente.
   const Direction last = pendingDirections_.empty() ? direction_ : pendingDirections_.back();
   if (direction == last || isOpposite(direction, last)) {
-    return false;  // Mismo sentido o giro de 180 grados: se ignora
+    return false; // Mismo sentido o giro de 180 grados: se ignora
   }
 
   pendingDirections_.push_back(direction);
@@ -108,10 +108,10 @@ void Game::step() {
   }
 
   ++foodEaten_;
-  //score_ = static_cast<int>(body_.size()) * config_.pointsPerFood; 
-  score_ += config_.pointsPerFood; //Cambiamos la linea 
+  // score_ = static_cast<int>(body_.size()) * config_.pointsPerFood;
+  score_ += config_.pointsPerFood; // Cambiamos la linea
 
-  //quitamos el 50 para que la linea este bien
+  // quitamos el 50 para que la linea este bien
   if (foodEaten_ >= config_.foodToWin) {
     finish(GameState::Victory);
     return;
@@ -150,19 +150,19 @@ bool Game::collidesWithBody(Point next, bool growing) const noexcept {
   }
   return false;
 }
-//Funcion de spawn atigua 
+// Funcion de spawn atigua
 /*void Game::spawnFood() {
   const int x = random_.nextInt(config_.gridWidth);
   const int y = random_.nextInt(config_.gridHeight);
   food_ = {x, y};
 }*/
 
-//Funcion de spawn nueva 
+// Funcion de spawn nueva
 void Game::spawnFood() {
-  const std::size_t totalCells = static_cast<std::size_t>(config_.gridWidth) *
-                                 static_cast<std::size_t>(config_.gridHeight);
+  const std::size_t totalCells =
+      static_cast<std::size_t>(config_.gridWidth) * static_cast<std::size_t>(config_.gridHeight);
   if (body_.size() >= totalCells) {
-    return;  // Tablero lleno: no hay celda libre donde poner comida
+    return; // Tablero lleno: no hay celda libre donde poner comida
   }
 
   Point candidate{};
@@ -170,7 +170,7 @@ void Game::spawnFood() {
     const int x = random_.nextInt(config_.gridWidth);
     const int y = random_.nextInt(config_.gridHeight);
     candidate = {x, y};
-  } while (isOccupied(candidate));  // Si cae sobre la serpiente, se elige otra celda
+  } while (isOccupied(candidate)); // Si cae sobre la serpiente, se elige otra celda
 
   food_ = candidate;
 }
@@ -186,4 +186,4 @@ void Game::updateHighScore() {
   }
 }
 
-}  // namespace arcade
+} // namespace arcade
