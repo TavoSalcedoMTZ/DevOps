@@ -2,17 +2,17 @@
 
 #include "arcade/app.h"
 
-#include <raylib.h>//Se agrego libreria 
+#include <raylib.h> //Se agrego libreria
 
 #include <algorithm>
 #include <cmath>
-#include <cstdio>//Se agrego libreria 
+#include <cstdio> //Se agrego libreria
 #include <string>
 
 #include "arcade/assets.h"
 #include "arcade/pilot.h"
 #include "arcade/version.hpp"
-//#include "frontend_raylib.cpp"
+// #include "frontend_raylib.cpp"
 
 namespace arcade {
 namespace {
