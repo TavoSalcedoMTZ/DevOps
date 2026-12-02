@@ -1,0 +1,20 @@
+# Importante: GitHub solo lee este archivo desde la rama por defecto (main).
+version: 2
+updates:
+  # Acciones usadas en .github/workflows (actions/checkout, upload-artifact, etc.)
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps)"
+
+  # Imagen base del Dockerfile (FROM ...)
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 2
+    commit-message:
+      prefix: "chore(deps)"
