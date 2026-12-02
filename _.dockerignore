@@ -1,0 +1,14 @@
+.git
+.github
+.vs
+.vscode
+build/
+out/
+*.o
+*.exe
+*.zip
+*.md
+docker-compose.yml
+Dockerfile
+.dockerignore
+index.html
