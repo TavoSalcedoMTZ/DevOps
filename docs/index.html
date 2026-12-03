@@ -139,9 +139,9 @@
     </div>
     <p class="tag">Un Snake retro en C++17 con raylib. Lo heredamos roto y lo dejamos compilando, probado y distribuido de forma automática.</p>
     <div class="buttons">
-      <a class="btn primary" href="https://github.com/Vakura100/DevOps/releases/latest">Descargar el juego</a>
-      <a class="btn" href="https://github.com/Vakura100/DevOps">Ver el repositorio</a>
-      <a class="btn" href="https://github.com/Vakura100?tab=packages&amp;repo_name=DevOps">Imagen en GHCR</a>
+      <a class="btn primary" href="https://github.com/TavoSalcedoMTZ/DevOps/releases/latest">Descargar el juego</a>
+      <a class="btn" href="https://github.com/TavoSalcedoMTZ/DevOps">Ver el repositorio</a>
+      <a class="btn" href="https://github.com/TavoSalcedoMTZ/DevOps/pkgs/container/arcade-rescue">Imagen en GHCR</a>
     </div>
   </div>
 </header>
@@ -194,17 +194,17 @@
       <div class="card">
         <h3>Windows</h3>
         <p>Descarga el <code>.zip</code> de Windows y abre <code>arcade_rescue.exe</code>.</p>
-        <p><a href="https://github.com/Vakura100/DevOps/releases/latest">Ir al release →</a></p>
+        <p><a href="https://github.com/TavoSalcedoMTZ/DevOps/releases/latest">Ir al release →</a></p>
       </div>
       <div class="card">
         <h3>Linux</h3>
         <p>Descarga el archivo de Linux, dale permisos con <code>chmod +x arcade_rescue</code> y ejecútalo.</p>
-        <p><a href="https://github.com/Vakura100/DevOps/releases/latest">Ir al release →</a></p>
+        <p><a href="https://github.com/TavoSalcedoMTZ/DevOps/releases/latest">Ir al release →</a></p>
       </div>
       <div class="card">
         <h3>Todas las versiones</h3>
         <p>Historial de releases con sus notas de cambios.</p>
-        <p><a href="https://github.com/Vakura100/DevOps/releases">Ver releases →</a></p>
+        <p><a href="https://github.com/TavoSalcedoMTZ/DevOps/releases">Ver releases →</a></p>
       </div>
     </div>
     <h3>Opciones de línea de comandos</h3>
@@ -226,9 +226,9 @@
   <div class="wrap">
     <h2>Docker</h2>
     <p>La imagen compila el proyecto, ejecuta las pruebas y corre una partida <strong>headless</strong> como smoke test. No abre ventana: un contenedor no tiene pantalla ni GPU, así que su trabajo es verificar, no jugar.</p>
-<pre><code>docker pull ghcr.io/vakura100/devops:latest
-docker run --rm ghcr.io/vakura100/devops:latest --headless --ticks 300 --seed 7</code></pre>
-    <p><a href="https://github.com/Vakura100?tab=packages&amp;repo_name=DevOps">Ver el paquete en GHCR →</a></p>
+<pre><code>docker pull ghcr.io/tavosalcedomtz/arcade-rescue:latest
+docker run --rm ghcr.io/tavosalcedomtz/arcade-rescue:latest --headless --ticks 300 --seed 7</code></pre>
+    <p><a href="https://github.com/TavoSalcedoMTZ/DevOps/pkgs/container/arcade-rescue">Ver el paquete en GHCR →</a></p>
   </div>
 </section>
 
@@ -237,13 +237,13 @@ docker run --rm ghcr.io/vakura100/devops:latest --headless --ticks 300 --seed 7<
     <h2>Compilar desde el código</h2>
     <p>Requisitos: <strong>CMake 3.20+</strong>, un compilador con <strong>C++17</strong> y <strong>Git</strong>. raylib se descarga sola la primera vez (necesita internet).</p>
     <h3>Linux</h3>
-<pre><code>git clone https://github.com/Vakura100/DevOps.git
+<pre><code>git clone https://github.com/TavoSalcedoMTZ/DevOps.git
 cd DevOps
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ./build/arcade_rescue</code></pre>
     <h3>Windows (Visual Studio)</h3>
-<pre><code>git clone https://github.com/Vakura100/DevOps.git
+<pre><code>git clone https://github.com/TavoSalcedoMTZ/DevOps.git
 cd DevOps
 cmake -S . -B build
 cmake --build build --config Release
@@ -292,7 +292,7 @@ cmake --build build --config Release
       <div class="card">
         <h3>Contexto</h3>
         <p>Actividad integradora <strong>ARCADE RESCUE: de build roto a release</strong>, materia de DevOps.</p>
-        <p><a href="https://github.com/Vakura100/DevOps">Repositorio en GitHub →</a></p>
+        <p><a href="https://github.com/TavoSalcedoMTZ/DevOps">Repositorio en GitHub →</a></p>
       </div>
     </div>
   </div>
@@ -303,7 +303,7 @@ cmake --build build --config Release
 <footer>
   <div class="wrap">
     <p>ARCADE RESCUE v1.0.0</p>
-    <p><a href="https://github.com/Vakura100/DevOps">GitHub</a> · <a href="https://github.com/Vakura100/DevOps/releases/latest">Release</a> · <a href="https://github.com/Vakura100?tab=packages&amp;repo_name=DevOps">GHCR</a></p>
+    <p><a href="https://github.com/TavoSalcedoMTZ/DevOps">GitHub</a> · <a href="https://github.com/TavoSalcedoMTZ/DevOps/releases/latest">Release</a> · <a href="https://github.com/TavoSalcedoMTZ/DevOps/pkgs/container/arcade-rescue">GHCR</a></p>
   </div>
 </footer>
 
