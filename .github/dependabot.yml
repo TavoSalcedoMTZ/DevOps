@@ -1,4 +1,5 @@
-# Importante: GitHub solo lee este archivo desde la rama por defecto (main).
+# GitHub solo lee este archivo desde la rama por defecto (main).
+# Cualquier cambio aquí hace que Dependabot vuelva a leer la configuración.
 version: 2
 updates:
   # Acciones usadas en .github/workflows (actions/checkout, upload-artifact, etc.)
