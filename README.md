@@ -1,18 +1,23 @@
-# README
+# ARCADE RESCUE
 
-# ARCADE RESCUE — arcade-rescue-starter
+Snake en C++17 con raylib. Lo heredamos a medias: compilaba "a veces", no tenía
+pruebas enganchadas, nadie sabía qué versión estaba publicada y no había pipeline.
+Lo rescatamos sin reescribir el juego: ahora se compila, se prueba, se empaqueta y
+se distribuye de forma automática con GitHub Actions.
 
-> **Estado del proyecto: heredado.** El estudio anterior lo dejó a medias.
-Compila “a veces”, nadie sabe qué versión está publicada y no existe pipeline.
-> 
+| Entregable | Dónde |
+|---|---|
+| Página del proyecto (GitHub Pages) | https://tavosalcedomtz.github.io/DevOps/ |
+| Release v1.0.0 (binarios Linux y Windows) | https://github.com/TavoSalcedoMTZ/DevOps/releases/tag/v1.0.0 |
+| Imagen de contenedor (GHCR) | `ghcr.io/tavosalcedomtz/arcade-rescue` — [paquete](https://github.com/TavoSalcedoMTZ/DevOps/pkgs/container/arcade-rescue) |
+| Pipelines | [Actions](https://github.com/TavoSalcedoMTZ/DevOps/actions) |
+| Investigación (Dependabot) | [docs/investigacion.md](docs/investigacion.md) |
 
- Snake en C++17 con raylib. Este repositorio es el punto de partida de la
-actividad **ARCADE RESCUE: de build roto a release**. El objetivo no es reescribir
-el juego: es **rescatarlo** y convertirlo en un producto que se compile, se pruebe,
-se empaquete y se distribuya de forma automática.
+**Equipo**
 
-Lee el documento de la actividad que te entregará el instructor antes de tocar
-código: ahí están el cronograma, los entregables y la rúbrica.
+- **Octavio Salcedo**: GitHub (workflows de CI/CD, releases, GHCR y Pages).
+- **Ramses López**: juego en C++ (build con CMake, corrección de bugs y pruebas).
+- **Alex Ortiz**: Docker (Dockerfile multi-etapa e imagen del contenedor).
 
 ---
 
@@ -20,59 +25,58 @@ código: ahí están el cronograma, los entregables y la rúbrica.
 
 ```
 .
-├── CMakeLists.txt        # build del proyecto
-├── VERSION               # version del producto
-├── Dockerfile            # imagen de contenedor (heredada)
+├── CMakeLists.txt        # build del proyecto (CMake ≥ 3.20, C++17)
+├── VERSION               # versión del producto (1.0.0)
+├── Dockerfile            # imagen headless multi-etapa
 ├── assets/               # fuente pixel y icono
-├── include/arcade/       # cabeceras del nucleo y del frontend
-├── src/                  # logica del juego + frontends
-├── docs/                 # investigacion.md
-├── .github/workflows     # actions con las pruebas
-└── tests/                # arnes de pruebas y un par de pruebas iniciales
+├── include/arcade/       # cabeceras del núcleo y del frontend
+├── src/                  # lógica del juego + frontends
+├── tests/                # arnés de pruebas registrado en CTest
+├── docs/                 # sitio de GitHub Pages e investigación
+└── .github/
+    ├── workflows/        # ci.yml, docker.yml, release.yml
+    └── dependabot.yml    # actualizaciones de acciones y de la imagen base
 ```
 
-- `include/arcade/game.hpp` y `src/game.cpp`: reglas del juego (sin gráficos).
+- `include/arcade/game.h` y `src/game.cpp`: reglas del juego (sin gráficos).
 - `src/frontend_raylib.cpp`: ventana, input y dibujo con raylib.
 - `src/frontend_console.cpp`: versión de terminal.
 - `src/app.cpp`: bucle de simulación, clock de ticks y modo `--headless`.
 - `src/main.cpp`: argumentos de línea de comandos.
 
-El binario soporta `--headless`, que simula partidas sin abrir ventana. Sirve para
-CI y para contenedores sin GPU.
+El binario soporta `--headless`, que simula partidas sin abrir ventana. Lo usamos
+en CI y en el contenedor, que no tienen pantalla ni GPU.
 
-## 2. Cómo empezar
+## 2. Cómo compilar y jugar
 
-Requisitos: CMake ≥ 3.20, compilador con C++17, Git. raylib se descarga sola
+Requisitos: CMake ≥ 3.20, compilador con C++17 y Git. raylib se descarga sola
 durante la configuración (necesita conexión la primera vez).
 
-```bash
-# (comando heredado del README anterior)
-g++ -std=c++17 -O2 src/main.cpp -o arcade_rescue
-./arcade_rescue
-```
-
-Si ese comando no funciona, revisa cómo está definido el build en `CMakeLists.txt`.
-El proyecto está pensado para compilarse con CMake:
+Linux:
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
+./build/arcade_rescue
 ```
 
-En Windows con Visual Studio:
+Windows con Visual Studio:
 
 ```powershell
 cmake -S . -B build
 cmake --build build --config Release
+.\build\Release\arcade_rescue.exe
 ```
 
-Ejecución:
+Otros modos:
 
 ```bash
-./build/arcade_rescue            # ventana (raylib)
-./build/arcade_rescue --console  # terminal
-./build/arcade_rescue --headless --ticks 300 --seed 7
+./build/arcade_rescue --console                         # terminal
+./build/arcade_rescue --headless --ticks 300 --seed 7   # simulación sin ventana
 ```
+
+Si no quieres compilar, descarga el `.zip` de tu sistema desde el
+[release](https://github.com/TavoSalcedoMTZ/DevOps/releases/latest).
 
 Controles: **WASD**/flechas, **ESPACIO** iniciar, **P** pausa, **R** reiniciar,
 **ESC** salir. Reglas: +10 puntos por comida, una celda de crecimiento por comida,
@@ -114,109 +118,111 @@ Salida esperada: una línea JSON con `"event":"headless"` y código de salida 0.
 
 ### Descargar la imagen publicada (GHCR)
 
-El workflow `.github/workflows/docker.yml` construye la imagen, ejecuta el smoke test y la publica en GitHub Container Registry con el `GITHUB_TOKEN` del repositorio (sin tokens guardados en el repo). En los PR solo construye y prueba; publica al llegar a `main` y al subir un tag `v*.*.*`.
-
 ```bash
 docker pull ghcr.io/tavosalcedomtz/arcade-rescue:v1.0.0
 docker run --rm ghcr.io/tavosalcedomtz/arcade-rescue:v1.0.0
 ```
 
-## Uso de IA
-
-Se usó Claude (Anthropic) como apoyo en la parte de Docker y GHCR:
-
-- Lectura del Dockerfile heredado y detección de sus problemas.
-- Borrador del `Dockerfile` multi-etapa, el `.dockerignore` y el workflow `docker.yml`.
-- Diagnóstico del error de integración de Docker con WSL.
-- Redacción de este documento.
-
 ## 4. Pruebas
 
-Hay un arnés mínimo sin dependencias externas en `tests/` con dos pruebas de
-humo. **No está enganchado al build**: `ctest` no ejecuta nada todavía.
+El arnés de `tests/` (sin dependencias externas) está registrado en CTest con
+`include(CTest)` + `add_subdirectory(tests)` en `CMakeLists.txt`, así que corre en
+cada build del CI y dentro del Dockerfile.
 
-El equipo debe:
+```bash
+ctest --test-dir build --output-on-failure            # Linux
+ctest --test-dir build -C Release --output-on-failure # Windows
+```
 
-1. Enganchar la carpeta de pruebas al build.
-2. Escribir al menos **tres pruebas automatizadas** propias.
-3. Conseguir que al menos una de ellas **falle con el código heredado** y pase
-tras la corrección.
+Pruebas actuales:
 
-### Testing (Github Actions)
+| Prueba | Qué comprueba |
+|---|---|
+| `default_config_is_valid` | La configuración por defecto es válida (tablero 24×18). |
+| `game_starts_in_ready_state` | Una partida nueva empieza en `Ready` y arranca con `start()`. |
 
-Actualmente tenemos un pipeline el cual ejecuta 3 pruebas de comprobacion.
 
-### ci.yml
+## 5. CI/CD con GitHub Actions
 
-> Este workflow tiene 4 jobs principales
-> 
-> - **Lint**: verificar que funcione con el ubuntu, comprobar el formato del codigo utilizando el clang por lo que se tiene que instalar y comprobar
-> - **BuildTest:** Ejecuta una buildtest y instalar dependencias(raylib), configuramos y copilamos todo para la smoketest headless
-> - **Empaquetar**: adjuntamos todos los archivos binarios y assets
-> - **Subir Artifacts**: subimos los paquetes compromidos de ambos sistemas operativos
+Los tres workflows se escribieron desde cero. Ninguno usa tokens guardados en el
+repo: la publicación en GHCR y en el release usa el `GITHUB_TOKEN` que GitHub da a
+cada run.
 
-### docker.yml
+### `ci.yml` 
 
-> 
-> 
-> 
-> Este workflow tiene **1 job** principal llamado docker, que se ejecuta en Ubuntu y se encarga de construir, probar y publicar la imagen Docker en GitHub Container Registry (GHCR).
-> 
-> - **Configurar nombre de imagen:** Convierte el nombre del propietario del repositorio a minúsculas para cumplir con los requisitos de GHCR.
-> - **Configurar Buildx:** Prepara Docker Buildx para permitir la construcción de imágenes y aprovechar la caché de compilación.
-> - **Generar metadatos:** Utiliza Docker Metadata Action para generar automáticamente las etiquetas de la imagen según la versión semántica, rama o commit.
-> - **Build local:** Construye la imagen Docker localmente sin publicarla, asignándole la etiqueta smoke y aplicando los metadatos correspondientes.
-> - **Smoke Test:** Ejecuta un contenedor de prueba para comprobar que la imagen Docker se construye y funciona correctamente.
-> - **Login a GHCR:** Inicia sesión en GitHub Container Registry utilizando el token de GitHub. Este paso se omite en los eventos de Pull Request.
-> - **Publicar imagen:** Sube la imagen Docker a GHCR con todas las etiquetas generadas. También se omite durante los Pull Requests.
+Tiene **2 jobs**:
 
-### release.yml
+- **`lint`**: instala `clang-format` 22.1.3 (la misma versión que usamos en local) y
+  verifica que todo `src/`, `include/` y `tests/` respete `.clang-format`. Si un
+  archivo no tiene el formato correcto, el job falla.
+- **`build-test`**: corre en una matriz **ubuntu-latest / windows-latest**. En cada
+  sistema:
+  1. Instala las librerías de sistema que raylib necesita (solo Linux).
+  2. Configura y compila con CMake en Release (raylib se descarga con `FetchContent`).
+  3. Ejecuta las pruebas con `ctest`.
+  4. Hace un smoke test: `arcade_rescue --headless --ticks 300 --seed 7`.
+  5. Empaqueta binario + assets con `cmake --install` y los sube como artifact
+     descargable (`arcade-rescue-Linux` y `arcade-rescue-Windows`).
 
-> Este workflow tiene **1 job** principal llamado binaries , que se ejecuta en dos sistemas operativos mediante una matriz de compilación.
-> 
-> - **Verificar versión:** Comprueba que el contenido del archivo VERSION coincida con la versión del tag de GitHub Release.
-> - **Dependencias:** Instala las dependencias de sistema necesarias para utilizar Raylib en Linux.
-> - **Configurar, compilar y probar:** Utiliza CMake para configurar el proyecto, compilarlo en modo Release y ejecutar las pruebas automatizadas mediante CTest.
-> - **Empaquetar:** Genera un archivo .zip independiente para cada sistema operativo, incluyendo los archivos instalables del proyecto mediante cmake —install
-> - **Adjuntar a la Release:** Sube los paquetes .zip generados a la GitHub Release correspondiente al tag publicado, utilizando GitHub CLI.
+El lint ya nos frenó una vez: el código heredado no respetaba el formato y el
+[run del lint](https://github.com/TavoSalcedoMTZ/DevOps/actions/runs/46827948218/job/143277603272)
+falló en 4 archivos. Se corrigió con `clang-format -i` en el commit `dd16778`.
 
-Con una de estas pruebas pudimos comprobar un error heredado 
+https://github.com/TavoSalcedoMTZ/DevOps/actions/runs/46827948218/job/143277603272
 
-[https://github.com/TavoSalcedoMTZ/DevOps/actions/runs/46827948218/job/143277603272](https://github.com/TavoSalcedoMTZ/DevOps/actions/runs/46827948218/job/143277603272)
 
-Que era ocasionando por el clang que detectaba que teniamos el formato de los codigos incorrectos asi que ejecutando correciones de formato, pudimos subirlo y pasar la pruebaS
+### `docker.yml` 
 
-![image.png](image.png)
+Tiene **1 job** que construye, prueba y publica la imagen en GHCR:
 
-## 5. Informe de QA (heredado)
+- **Nombre de imagen**: convierte el dueño del repo a minúsculas (GHCR lo exige).
+- **Buildx y metadatos**: genera etiquetas automáticas según el tag semántico
+  (`v1.0.0`, `1.0.0`, `1.0`), la rama y el commit.
+- **Build local y smoke test**: construye la imagen y ejecuta un contenedor de prueba.
+- **Login y publicación en GHCR**: solo fuera de los PR. En un PR la imagen se
+  construye y se prueba, pero no se publica.
 
-Estos son los síntomas que reportaron los jugadores antes de que el estudio
-cerrara. No hay reproducción paso a paso ni stack traces: ese trabajo es tuyo.
+### `release.yml`
 
-- “En una máquina limpia el build no termina.”
-- “A veces la comida aparece donde ya está la serpiente.”
-- “El marcador no cuadra con las comidas que llevo.”
-- “La partida no termina cuando debería.”
-- “Al ejecutar desde la carpeta de build, la fuente pixel no carga.”
-- “`ctest` dice que no hay pruebas.”
+Tiene **1 job** (`binaries`) en matriz Linux/Windows:
 
-## 6. Reglas de la actividad
+- **Verifica la versión**: el archivo `VERSION` debe coincidir con el tag del release.
+- **Compila y prueba** en Release con CMake y CTest.
+- **Empaqueta** un `.zip` por sistema con `cmake --install`.
+- **Adjunta los zips** al release con GitHub CLI.
 
-- No cambies las reglas del juego para que las pruebas pasen: corrige la causa.
-- Los workflows de GitHub Actions se construyen **desde cero**; no se entregan.
-- No subas secretos, tokens ni credenciales al repositorio.
-- No subas artefactos de build (`build/`, binarios, ZIPs).
-- Cada corrección debe tener un commit con un mensaje que explique el *porqué*.
+### Versionado y releases
 
-## 7. Entregables (resumen)
+Usamos versionado semántico. El release `v1.0.0` es un tag anotado sobre `main`;
+al publicarlo, `release.yml` adjuntó los binarios y `docker.yml` publicó la imagen
+con las etiquetas `v1.0.0`, `1.0.0`, `1.0` y `latest`.
 
-Repositorio propio en GitHub con: juego funcional, lint y pruebas, workflows de
-CI con matrix Linux/Windows, artifacts descargables, release tagueada, imagen en
-GHCR, página en GitHub Pages y un documento de investigación sobre una
-herramienta que no se haya visto en clase.
+## 6. QA
 
-La rúbrica completa y el detalle de cada entregable están en el documento de la
-actividad.
+Estos son los síntomas que reportaron los jugadores del proyecto heredado y el
+commit que corrige cada uno:
+
+| Síntoma reportado | Causa y corrección |
+|---|---|
+| "En una máquina limpia el build no termina." | El Dockerfile hacía `apt-get install` sin `-y` y compilaba solo `main.cpp`. Se reemplazó por una imagen multi-etapa con CMake ([`dfdfee2`](https://github.com/TavoSalcedoMTZ/DevOps/commit/dfdfee2)). |
+| "A veces la comida aparece donde ya está la serpiente." | `spawnFood` no revisaba el cuerpo ([`1a13a08`](https://github.com/TavoSalcedoMTZ/DevOps/commit/1a13a08)). |
+| "El marcador no cuadra con las comidas que llevo." | El puntaje ahora suma `pointsPerFood` por comida ([`507199c`](https://github.com/TavoSalcedoMTZ/DevOps/commit/507199c)). |
+| "La partida no termina cuando debería." | La victoria usaba 50 fijo en vez de `config.foodToWin` ([`06d1d3d`](https://github.com/TavoSalcedoMTZ/DevOps/commit/06d1d3d)). También se corrigieron el choque con el propio cuerpo al crecer ([`f01fb02`](https://github.com/TavoSalcedoMTZ/DevOps/commit/f01fb02)), el borde del tablero ([`7f1a6cc`](https://github.com/TavoSalcedoMTZ/DevOps/commit/7f1a6cc)) y los giros de 180° ([`c66700c`](https://github.com/TavoSalcedoMTZ/DevOps/commit/c66700c)). |
+| "Al ejecutar desde la carpeta de build, la fuente pixel no carga." | `findAsset` ahora sigue el orden de búsqueda documentado ([`5d27353`](https://github.com/TavoSalcedoMTZ/DevOps/commit/5d27353)). |
+| "`ctest` dice que no hay pruebas." | La carpeta `tests/` no estaba en el build; se registró en CTest ([`abba53e`](https://github.com/TavoSalcedoMTZ/DevOps/commit/abba53e)) y se corrigió su include ([`10c5dac`](https://github.com/TavoSalcedoMTZ/DevOps/commit/10c5dac)). |
+
+## 7. Uso de IA
+
+Usamos Claude (Anthropic) como apoyo. Todo lo que generó lo revisamos, lo
+probamos en local o en el CI y lo subimos con nuestros propios commits.
+
+- **Docker y GHCR**: lectura del Dockerfile heredado y detección de sus problemas;
+  borrador del `Dockerfile` multi-etapa, el `.dockerignore` y `docker.yml`;
+  diagnóstico del error de integración de Docker con WSL.
+- **GitHub**: guía para organizar ramas, PRs y protección de `main`; correcion en redaccion de
+  `ci.yml` y `release.yml` y investigacion de estos; revisión de los links de la página de Pages.
+- **Organizacion**: Apoyo para organizacion y division de tareas y objetivos.
+- **Documentación**: apoyo en la redacción de este README.
 
 ---
 
