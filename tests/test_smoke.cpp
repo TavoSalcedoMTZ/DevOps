@@ -1,9 +1,9 @@
 #include "arcade/game.h"
 #include "test_framework.hpp"
 
-// Pruebas iniciales del proyecto. Son deliberadamente minimas: el equipo debe
-// ampliarlas hasta cubrir las reglas del juego y los fallos reportados por QA.
-// Este archivo no se esta ejecutando todavia en el pipeline.
+// Pruebas iniciales del proyecto: configuracion por defecto y arranque.
+// Las reglas del juego y los bugs reportados por QA estan en test_rules.cpp.
+// CTest ejecuta todas en cada build y en el CI.
 
 TEST_CASE(default_config_is_valid) {
   arcade::GameConfig config;
