@@ -141,6 +141,48 @@ Pruebas actuales:
 | `default_config_is_valid` | La configuración por defecto es válida (tablero 24×18). |
 | `game_starts_in_ready_state` | Una partida nueva empieza en `Ready` y arranca con `start()`. |
 
+### Pruebas de reglas (`tests/test_rules.cpp`)
+
+Cada prueba reproduce uno de los síntomas del informe de QA (sección 6). Para
+demostrar que de verdad detectan los bugs, corrimos el mismo arnés dos veces:
+
+- **Antes**: `src/game.cpp` y `src/assets.cpp` del commit `528057e`, sin las correcciones.
+- **Después**: el código actual de `main`, con las correcciones.
+
+| Prueba | Qué bug reproduce | Antes | Después |
+|---|---|---|---|
+| `eating_food_adds_exactly_points_per_food` | El marcador no cuadra: la primera comida daba 40 puntos en vez de 10. | Falla | Pasa |
+| `reaching_food_to_win_ends_in_victory` | La partida no termina al llegar a `foodToWin`. | Falla | Pasa |
+| `food_never_spawns_on_the_snake` | La comida aparece sobre la serpiente (50 partidas con semillas distintas). | Falla | Pasa |
+| `leaving_the_board_ends_the_game` | La serpiente avanzaba una celda fuera del tablero antes de perder. | Falla | Pasa |
+| `reversing_direction_is_ignored` | Un giro de 180° hacía que la serpiente se mordiera el cuello. | Falla | Pasa |
+| `hitting_own_body_near_the_tail_is_game_over` | La cabeza podía atravesar la penúltima celda del cuerpo. | Falla | Pasa |
+| `assets_are_found_outside_the_source_folder` | La fuente y el icono no cargaban desde la carpeta de build. | Falla | Pasa |
+
+Resultado del arnés en cada caso:
+
+```
+Antes:   Resultado: 2/9 pruebas correctas, 9 comprobaciones fallidas
+Después: Resultado: 9/9 pruebas correctas
+```
+
+Las 2 pruebas que pasan en ambos casos son las de humo originales, que no
+dependen de los bugs. Para la prueba de assets, CTest define la variable
+`ARCADE_RESCUE_ASSETS` y la ejecuta desde `build/tests`, donde no existe
+`./assets`: así se comprueba el mismo caso que reportó QA.
+
+Para repetir el "antes" en local sin tocar la copia de trabajo:
+
+```powershell
+git worktree add ..\DevOps-antes HEAD
+cd ..\DevOps-antes
+git checkout 528057e -- src/game.cpp src/assets.cpp
+cmake -S . -B build -DARCADE_RESCUE_WITH_RAYLIB=OFF
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
+cd ..\DevOps
+git worktree remove ..\DevOps-antes --force
+```
 
 ## 5. CI/CD con GitHub Actions
 
