@@ -15,7 +15,7 @@ jobs:
   docker:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # GHCR exige minúsculas y el dueño del repo (TavoSalcedoMTZ) tiene mayúsculas.
       - name: Nombre de la imagen en minúsculas
